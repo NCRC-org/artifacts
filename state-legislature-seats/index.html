@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>State Legislature Seat Changes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+/* Layout: one scrolling page. Warning first, then the core answer (committee members whose seats changed hands), then supporting views. */
+:root{
+  --bg:#ffffff; --bg2:#f6f6f7; --bg3:#eeeeee; --fg:#0d0e10; --fg2:#5f6069; --line:#dfe0e3; --line2:#c4c5cc;
+  --accent:#167aa8; --accent-bg:#e8f7fc; --link:#034ea0;
+  --d:#034ea0; --d-bg:#dce9f7; --r:#c92222; --r-bg:#fbdada; --i:#552d87; --i-bg:#e9def5;
+  --warn-bg:#fff3d1; --warn-line:#e0a100; --warn-fg:#4a3500;
+  --f-display:'Barlow Condensed','Helvetica Neue Condensed',Oswald,Impact,sans-serif;
+  --f-body:'Barlow','Helvetica Neue',Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121317; --bg2:#1a1c21; --bg3:#24262c; --fg:#f2f3f5; --fg2:#a9abb5; --line:#2e3037; --line2:#444752;
+  --accent:#6ec6ea; --accent-bg:#13303c; --link:#7db3f0;
+  --d:#6fa8f0; --d-bg:#16294a; --r:#ff7a7a; --r-bg:#4a1c1c; --i:#b99af0; --i-bg:#2f2448;
+  --warn-bg:#3a2f0c; --warn-line:#e0a100; --warn-fg:#ffe7a3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121317; --bg2:#1a1c21; --bg3:#24262c; --fg:#f2f3f5; --fg2:#a9abb5; --line:#2e3037; --line2:#444752;
+  --accent:#6ec6ea; --accent-bg:#13303c; --link:#7db3f0;
+  --d:#6fa8f0; --d-bg:#16294a; --r:#ff7a7a; --r-bg:#4a1c1c; --i:#b99af0; --i-bg:#2f2448;
+  --warn-bg:#3a2f0c; --warn-line:#e0a100; --warn-fg:#ffe7a3; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:40px;padding-top:20px}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.005em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:700}
+h3{font-size:20px;font-weight:700}
+p{margin:0;max-width:70ch;text-wrap:pretty}
+a{color:var(--link)}
+.muted{color:var(--fg2)}
+.small{font-size:14px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.warn{background:var(--warn-bg);border:2px solid var(--warn-line);color:var(--warn-fg);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.warn strong.tag{font-family:var(--f-display);font-size:22px;letter-spacing:.06em;text-transform:uppercase}
+.warn ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+
+header.top{display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--f-display);font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--fg);color:var(--bg);border:0;padding:12px 18px;font-weight:600;border-radius:2px}
+.btn.alt{background:transparent;color:var(--fg);border:2px solid var(--fg)}
+.btn:disabled{opacity:.5;cursor:default}
+#dlmsg{font-size:14px;color:var(--fg2)}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{border-top:4px solid var(--fg);padding:10px 0 0;display:flex;flex-direction:column;gap:4px}
+.stat .n{font-family:var(--f-display);font-weight:800;font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
+.stat .l{font-size:15px}
+.stat.hot{border-top-color:var(--accent)}
+
+section{display:flex;flex-direction:column;gap:16px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--fg2);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;font-weight:700;font-size:13px;border-radius:2px;color:#fff}
+.chip.D{background:var(--d)}.chip.R{background:var(--r)}.chip.I{background:var(--i)}
+.chip.D,.chip.R,.chip.I{color:#fff}
+:root[data-theme="dark"] .chip{color:#0d0e10}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip{color:#0d0e10}}
+.chip.none{background:var(--bg3);color:var(--fg2)}
+
+.tablebox{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg2);font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;position:sticky;top:0}
+tr.flip td{background:var(--r-bg)}
+tr.flip.toD td{background:var(--d-bg)}
+.person{display:inline-flex;gap:8px;align-items:center}
+.tag2{display:inline-block;font-size:12px;font-weight:600;padding:2px 7px;border:1px solid var(--line2);border-radius:2px;white-space:nowrap}
+.tag2.unc{border-style:dashed;border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn-fg)}
+.tag2.com{background:var(--accent-bg);border-color:var(--accent);color:var(--fg)}
+
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.filters label{display:flex;gap:6px;align-items:center;font-size:15px}
+.filters select,.filters input[type=search]{font:inherit;padding:8px 10px;border:1px solid var(--line2);background:var(--bg);color:var(--fg);border-radius:2px}
+.filters input[type=search]{min-width:220px}
+.count{font-size:14px;color:var(--fg2)}
+
+.cgroup{display:flex;flex-direction:column;gap:10px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+details.card{border:1px solid var(--line);background:var(--bg)}
+details.card summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+details.card summary::-webkit-details-marker{display:none}
+details.card[open]{grid-column:1/-1}
+.cname{font-weight:600;font-size:16px;line-height:1.25}
+.cmeta{font-size:14px;color:var(--fg2)}
+.rowlab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg2);width:44px;flex:none}
+.sq{display:flex;gap:3px;flex-wrap:wrap}
+.sqrow{display:flex;gap:8px;align-items:center}
+.s{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.s.D{background:var(--d)}.s.R{background:var(--r)}.s.I{background:var(--i)}
+:root[data-theme="dark"] .s{color:#0d0e10}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s{color:#0d0e10}}
+.s.new{box-shadow:inset 0 0 0 3px var(--bg),0 0 0 2px var(--fg)}
+.s.unk{background:repeating-linear-gradient(45deg,var(--bg3) 0 4px,var(--line2) 4px 8px);color:var(--fg)}
+.s.u{outline:2px dashed var(--warn-line);outline-offset:1px}
+.cbody{padding:0 14px 14px}
+
+.bars{display:flex;flex-direction:column;gap:14px}
+.bgroup{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;align-items:center}
+.bname{font-weight:600;grid-row:span 2}
+.bname small{display:block;font-weight:400;color:var(--fg2);font-size:13px}
+.bar{position:relative;display:flex;height:24px;background:var(--bg3)}
+.bar i{display:block;height:100%}
+.bar .D{background:var(--d)}.bar .R{background:var(--r)}.bar .I{background:var(--i)}
+.bar .G{background:repeating-linear-gradient(45deg,var(--bg3) 0 4px,var(--line2) 4px 8px)}
+.bar::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px solid var(--fg)}
+.bar span{position:absolute;left:8px;top:2px;font-size:13px;font-weight:600;color:#fff;z-index:1;white-space:nowrap}
+.bar span.r{left:auto;right:8px}
+:root[data-theme="dark"] .bar span{color:#0d0e10}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bar span{color:#0d0e10}}
+.bnote{font-size:13px;color:var(--fg2);grid-column:2}
+@media (max-width:640px){.bgroup{grid-template-columns:1fr}.bname{grid-row:auto}.bnote{grid-column:1}}
+
+.gaps{display:flex;flex-direction:column;gap:12px;padding:0;margin:0;list-style:none}
+.gaps li{border-left:4px solid var(--warn-line);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:2px}
+.gaps b{font-weight:600}
+footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(--fg2);display:flex;flex-direction:column;gap:6px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<div class="warn" role="note" id="prelim">
+  <strong class="tag">Preliminary results. Not certified.</strong>
+  <ul>
+    <li>No state in this analysis has certified its 2026 legislative results as of Nov 19, 2026. Every count here is unofficial and can change.</li>
+    <li>Minnesota's State Canvassing Board is scheduled to meet Nov 19. New Mexico and Colorado are expected to certify Nov 24 to Nov 30. Oregon, New York and Maine dates are not confirmed.</li>
+    <li>The data was pulled Nov 17 and 18. Maine recounts since then, including Senate 18 and House 94 and 96, are not reflected yet.</li>
+    <li>Internal to NCRC. Do not cite or share outside NCRC. The files name individual legislators and rely on Ballotpedia data that is for internal use only.</li>
+  </ul>
+</div>
+
+<header class="top">
+  <div class="eyebrow">Research for Kevin Hill, Nov 2026</div>
+  <h1>Which seats changed hands, and who on Kevin's committees is affected?</h1>
+  <p class="muted">This page covers Oregon, Minnesota, New York, New Jersey, Colorado, New Mexico and Maine, and the 13 committees Kevin named. A seat "changed hands" when the person projected to hold it in 2027 is not the person who held it in 2026. A new winner does not automatically take the old member's committee seat, because 2027 committee assignments are not known yet.</p>
+  <div class="actions">
+    <button class="btn" id="dlAll" hidden>Download everything as Excel</button>
+    <span id="dlmsg"></span>
+  </div>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<section id="members">
+  <h2>Committee members whose seats changed hands</h2>
+  <p class="muted" id="membersLead"></p>
+  <div class="legend"><span><i class="chip D">D</i> Democrat</span><span><i class="chip R">R</i> Republican</span><span><i class="chip I">I</i> Independent or other</span><span><span class="tag2 unc">Too close to call</span> leader shown</span></div>
+  <div class="tablebox"><table id="memTable"></table></div>
+</section>
+
+<section id="committees">
+  <h2>The 13 committees, before and after</h2>
+  <p class="muted">Each square is one committee member's seat. The top row shows the party that held the seat in 2026. The bottom row shows the party projected to hold it in 2027. A square with a heavy outline is a seat with a new person. Select a committee to see every member.</p>
+  <div class="legend"><span><i class="s D">D</i> Democrat</span><span><i class="s R">R</i> Republican</span><span><i class="s I">I</i> Other</span><span><i class="s D new">D</i> New person in the seat</span><span><i class="s D u">D</i> Too close to call</span></div>
+  <div id="cgroups"></div>
+</section>
+
+<section id="seats">
+  <h2>Every seat that changed hands</h2>
+  <p class="muted">Search by name or district. Turn on the first box to see only seats held by someone on a named committee.</p>
+  <div class="filters">
+    <label><input type="checkbox" id="fCom"> Only named committee members</label>
+    <label><input type="checkbox" id="fParty"> Only seats that changed party</label>
+    <label>State <select id="fState"><option value="">All</option></select></label>
+    <label>Chamber <select id="fCh"><option value="">All</option></select></label>
+    <input type="search" id="fQ" placeholder="Search a name or district" aria-label="Search a name or district">
+    <button class="btn alt" id="dlView" hidden>Download this list as Excel</button>
+  </div>
+  <div class="count" id="seatCount"></div>
+  <div class="tablebox" style="max-height:640px"><table id="seatTable"></table></div>
+</section>
+
+<section id="chambers">
+  <h2>Chamber control, 2026 and projected 2027</h2>
+  <p class="muted">Bars show seats by party. The line marks a majority. Striped seats are ones with no 2026 holder in the roster. New Jersey held no legislative election in 2026, so it shows no change.</p>
+  <div class="legend"><span><i class="chip D">D</i> Democrat</span><span><i class="chip I">I</i> Other</span><span><i class="chip R">R</i> Republican</span></div>
+  <div class="bars" id="bars"></div>
+</section>
+
+<section id="gaps">
+  <h2>What this data cannot tell you yet</h2>
+  <ul class="gaps" id="gapList"></ul>
+</section>
+
+<footer>
+  <div id="foot"></div>
+  <div>Party is a proxy only. Kevin will assess individual legislators separately.</div>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+(function(){
+var DATA=null, downloads=null;
+var STATE_NAME={OR:'Oregon',MN:'Minnesota',NY:'New York',NJ:'New Jersey',CO:'Colorado',NM:'New Mexico',ME:'Maine'};
+var STATE_ORDER=['OR','MN','NY','NJ','CO','NM','ME'];
+var ASOF='Nov 17 to 18, 2026';
+function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==='class')e.className=attrs[k];else if(k==='text')e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}
+  (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
+function chip(p){return el('i',{class:'chip '+(p||'none'),text:p||'?'});}
+function person(name,p,fallback){var s=el('span',{class:'person'});s.appendChild(chip(p));s.appendChild(document.createTextNode(name||fallback||'Not known yet'));return s;}
+function isUnc(oc){return /^Uncalled|Too close/.test(oc||'');}
+function plainOutcome(oc){
+  if(!oc)return '';
+  if(/^Uncalled/.test(oc))return 'Too close to call';
+  if(oc==='Holdover')return 'Seat not up in 2026';
+  if(oc==='Re-elected')return 'Incumbent re-elected';
+  if(oc==='Incumbent defeated')return 'Incumbent lost';
+  if(/^New holder/.test(oc))return 'Incumbent did not run or was not on the November ballot';
+  return oc;
+}
+function seatLabel(s){return s.st+' '+s.ch+' '+s.d;}
+function partyMove(a,b){return a&&b&&a!==b?(a+' to '+b):'No';}
+function roleNice(r){return r==='member'||!r?'Member':r.charAt(0).toUpperCase()+r.slice(1);}
+
+/* ---------- derived numbers ---------- */
+function derive(){
+  var S=DATA.seats, C=DATA.committees;
+  var voting=S.filter(function(s){return !s.nonvoting;});
+  var hands=voting.filter(function(s){return s.hands;});
+  var partyChg=voting.filter(function(s){return s.party;});
+  var members=[]; C.forEach(function(c){c.members.forEach(function(m){m.committee=c.name;m.st=c.st;members.push(m);});});
+  var mHands=members.filter(function(m){return !m.same && !/Holdover|Re-elected/.test(m.oc||'') ;});
+  // seat-level lookup is more reliable
+  var key=function(st,ch,d){return st+'|'+ch+'|'+d;};
+  var seatMap={}; S.forEach(function(s){seatMap[key(s.st,s.ch,s.d)]=s;});
+  members.forEach(function(m){var s=seatMap[key(m.st,m.ch,m.d)];m.seat=s;m.hands=!!(s&&s.hands);});
+  mHands=members.filter(function(m){return m.hands;});
+  return {S:S,voting:voting,hands:hands,partyChg:partyChg,members:members,mHands:mHands,seatMap:seatMap,
+    r2d:mHands.filter(function(m){return m.p26==='R'&&m.p27==='D';}).length,
+    d2r:mHands.filter(function(m){return m.p26==='D'&&m.p27==='R';}).length,
+    mUnc:mHands.filter(function(m){return isUnc(m.oc);}).length,
+    lead:members.filter(function(m){return /chair/.test(m.role||'')&&!/vice|ranking/.test(m.role||'');}),
+    conf:S.filter(function(s){return s.conf;}).length,
+    unc:S.filter(function(s){return s.unc;})};
+}
+var D0;
+
+/* ---------- headline ---------- */
+function renderStats(){
+  var d=D0, leadChanged=d.lead.filter(function(m){return m.hands;});
+  var leadParty=leadChanged.filter(function(m){return m.p26!==m.p27;}).length;
+  var st=document.getElementById('stats'); st.textContent='';
+  function stat(n,l,hot){var e=el('div',{class:'stat'+(hot?' hot':'')},[el('div',{class:'n',text:String(n)}),el('div',{class:'l',text:l})]);st.appendChild(e);}
+  stat(d.mHands.length,'of '+d.members.length+' named committee members hold a seat that changed hands',true);
+  stat(d.r2d+' R to D',d.d2r+' D to R. Those are the committee seats that changed party.',true);
+  stat(leadChanged.length,'chair or co-chair seats changed hands. '+leadParty+' changed party.');
+  stat(d.hands.length,'of '+d.voting.length+' seats overall changed hands. '+d.partyChg.length+' changed party.');
+  document.getElementById('membersLead').textContent=
+    d.mHands.length+' of the '+d.members.length+' members of the named committees hold seats that changed hands. '+d.r2d+' of those seats go from Republican to Democratic and '+d.d2r+' go from Democratic to Republican. '+
+    (d.mUnc?d.mUnc+' of the seats are too close to call, and the leader is shown. ':'')+'The other '+(d.members.length-d.mHands.length)+' members either held on or hold seats that were not up for election.';
+}
+
+/* ---------- core table: committee members whose seat changed hands ---------- */
+function renderMembers(){
+  var t=document.getElementById('memTable'); t.textContent='';
+  var head=el('tr',null,['Committee','Role','Seat','2026 holder','2027 projected holder','What happened'].map(function(h){return el('th',{text:h});}));
+  t.appendChild(el('thead',null,[head]));
+  var rows=D0.mHands.slice().sort(function(a,b){
+    var ap=a.p26!==a.p27?0:1,bp=b.p26!==b.p27?0:1; if(ap!==bp)return ap-bp;
+    return a.committee.localeCompare(b.committee)||a.d.localeCompare(b.d,undefined,{numeric:true});});
+  var tb=el('tbody');
+  rows.forEach(function(m){
+    var chg=m.p26!==m.p27;
+    var tr=el('tr',{class:chg?('flip '+(m.p27==='D'?'toD':'')):''});
+    tr.appendChild(el('td',{text:m.committee.replace(':',' ')}));
+    tr.appendChild(el('td',{text:roleNice(m.role)}));
+    tr.appendChild(el('td',{text:m.st+' '+m.ch+' '+m.d}));
+    tr.appendChild(el('td',null,[person(m.name,m.p26)]));
+    var td=el('td',null,[person(m.h27,m.p27)]); tr.appendChild(td);
+    var what=[]; what.push(chg?('Party change, '+m.p26+' to '+m.p27):'Same party');
+    var w=el('td',null,[document.createTextNode(plainOutcome(m.oc)+'. '+what[0]+'. ')]);
+    if(isUnc(m.oc))w.appendChild(el('span',{class:'tag2 unc',text:'Too close to call'}));
+    tr.appendChild(w); tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+}
+
+/* ---------- committees ---------- */
+function renderCommittees(){
+  var host=document.getElementById('cgroups'); host.textContent='';
+  var byState={}; DATA.committees.forEach(function(c){(byState[c.st]=byState[c.st]||[]).push(c);});
+  var seatMap=D0.seatMap;
+  STATE_ORDER.forEach(function(st){
+    if(!byState[st])return;
+    var g=el('div',{class:'cgroup'}); g.appendChild(el('h3',{text:STATE_NAME[st]}));
+    var grid=el('div',{class:'cgrid'});
+    byState[st].forEach(function(c){
+      var mem=c.members.slice().sort(function(a,b){
+        var ar=/chair/.test(a.role)&&!/vice|ranking/.test(a.role)?0:1,br=/chair/.test(b.role)&&!/vice|ranking/.test(b.role)?0:1;
+        return ar-br||a.d.localeCompare(b.d,undefined,{numeric:true});});
+      mem.forEach(function(m){var s=seatMap[st+'|'+m.ch+'|'+m.d]; m.hands=!!(s&&s.hands);});
+      var nh=mem.filter(function(m){return m.hands;}).length;
+      var np=mem.filter(function(m){return m.p26!==m.p27;}).length;
+      var det=el('details',{class:'card'}); var sum=el('summary');
+      sum.appendChild(el('div',{class:'cname',text:c.name.replace(':',' ')}));
+      sum.appendChild(el('div',{class:'cmeta',text:c.n+' members. '+nh+' seats changed hands. '+np+' changed party.'}));
+      function row(label,after){
+        var r=el('div',{class:'sqrow'}); r.appendChild(el('div',{class:'rowlab',text:label})); var q=el('div',{class:'sq'});
+        mem.forEach(function(m){
+          var p=after?m.p27:m.p26; var cls='s '+(p||'unk');
+          if(after&&m.hands)cls+=' new'; if(after&&isUnc(m.oc))cls+=' u';
+          var tip=m.name+' ('+m.p26+'), '+m.ch+' '+m.d+(after?(' to '+(m.h27||'unknown')+' ('+(m.p27||'?')+')'):'');
+          q.appendChild(el('span',{class:cls,title:tip,text:p||'?'}));
+        }); r.appendChild(q); return r;}
+      sum.appendChild(row('2026',false)); sum.appendChild(row('2027',true));
+      det.appendChild(sum);
+      var body=el('div',{class:'cbody'}); var box=el('div',{class:'tablebox'}); var tb=el('table');
+      tb.appendChild(el('thead',null,[el('tr',null,['Role','Seat','2026 holder','2027 projected holder','What happened'].map(function(h){return el('th',{text:h});}))]));
+      var b=el('tbody');
+      mem.forEach(function(m){
+        var tr=el('tr',{class:(m.p26!==m.p27)?('flip '+(m.p27==='D'?'toD':'')):''});
+        tr.appendChild(el('td',{text:roleNice(m.role)})); tr.appendChild(el('td',{text:m.ch+' '+m.d}));
+        tr.appendChild(el('td',null,[person(m.name,m.p26)])); tr.appendChild(el('td',null,[person(m.h27,m.p27)]));
+        var w=el('td',{text:(m.hands?'Seat changed hands. ':'')+plainOutcome(m.oc)+(m.p26!==m.p27?'. Party change, '+m.p26+' to '+m.p27:'')});
+        if(isUnc(m.oc))w.appendChild(el('span',{class:'tag2 unc',text:'Too close to call'}));
+        tr.appendChild(w); b.appendChild(tr);});
+      tb.appendChild(b); box.appendChild(tb); body.appendChild(box); det.appendChild(body); grid.appendChild(det);
+    });
+    g.appendChild(grid); host.appendChild(g);
+  });
+}
+
+/* ---------- all seats that changed hands ---------- */
+function seatRows(){
+  var q=document.getElementById('fQ').value.trim().toLowerCase();
+  var st=document.getElementById('fState').value, ch=document.getElementById('fCh').value;
+  var onlyCom=document.getElementById('fCom').checked, onlyParty=document.getElementById('fParty').checked;
+  return D0.hands.filter(function(s){
+    if(st&&s.st!==st)return false; if(ch&&s.ch!==ch)return false;
+    if(onlyCom&&!s.cm)return false; if(onlyParty&&!s.party)return false;
+    if(q){var hay=(s.h26+' '+s.h27+' '+s.d+' '+s.st+' '+STATE_NAME[s.st]+' '+s.ch).toLowerCase(); if(hay.indexOf(q)<0)return false;}
+    return true;}).sort(function(a,b){return STATE_ORDER.indexOf(a.st)-STATE_ORDER.indexOf(b.st)||a.ch.localeCompare(b.ch)||a.d.localeCompare(b.d,undefined,{numeric:true});});
+}
+function renderSeats(){
+  var rows=seatRows(); var t=document.getElementById('seatTable'); t.textContent='';
+  t.appendChild(el('thead',null,[el('tr',null,['Seat','2026 holder','2027 projected holder','What happened','On a named committee?'].map(function(h){return el('th',{text:h});}))]));
+  var tb=el('tbody');
+  rows.slice(0,400).forEach(function(s){
+    var tr=el('tr',{class:s.party?('flip '+(s.p27==='D'?'toD':'')):''});
+    tr.appendChild(el('td',{text:s.st+' '+s.ch+' '+s.d}));
+    tr.appendChild(el('td',null,[person(s.h26,s.p26,'Not in roster')]));
+    tr.appendChild(el('td',null,[person(s.h27,s.p27,'Not known yet')]));
+    var w=el('td',{text:s.gap?'Prior holder not in roster':plainOutcome(s.oc)}); if(s.party)w.appendChild(document.createTextNode('. Party change, '+s.p26+' to '+s.p27));
+    if(s.unc)w.appendChild(el('span',{class:'tag2 unc',text:'Too close to call'}));
+    tr.appendChild(w);
+    var c=el('td'); if(s.cm){c.appendChild(el('span',{class:'tag2 com',text:'Yes'}));c.appendChild(document.createTextNode(' '+s.cm.replace(':','')+' ('+roleNice(s.role).toLowerCase()+')'));}else c.textContent='No';
+    tr.appendChild(c); tb.appendChild(tr);});
+  t.appendChild(tb);
+  document.getElementById('seatCount').textContent=rows.length+' seats shown'+(rows.length>400?'. The first 400 are on screen, and the Excel download has all of them.':'.');
+}
+function initFilters(){
+  var sS=document.getElementById('fState'), sC=document.getElementById('fCh');
+  STATE_ORDER.forEach(function(s){sS.appendChild(el('option',{value:s,text:STATE_NAME[s]}));});
+  var chs={}; D0.S.forEach(function(s){chs[s.ch]=1;}); Object.keys(chs).sort().forEach(function(c){sC.appendChild(el('option',{value:c,text:c}));});
+  ['fCom','fParty','fState','fCh','fQ'].forEach(function(id){document.getElementById(id).addEventListener(id==='fQ'?'input':'change',renderSeats);});
+}
+
+/* ---------- chambers ---------- */
+function renderBars(){
+  var host=document.getElementById('bars'); host.textContent='';
+  DATA.chambers.slice().sort(function(a,b){return STATE_ORDER.indexOf(a.st)-STATE_ORDER.indexOf(b.st)||a.ch.localeCompare(b.ch);}).forEach(function(c){
+    var g=el('div',{class:'bgroup'});
+    var nm=el('div',{class:'bname',text:STATE_NAME[c.st]+' '+c.ch}); nm.appendChild(el('small',{text:c.seats+' seats'}));
+    g.appendChild(nm);
+    function bar(d,r,i,gap,label){
+      var b=el('div',{class:'bar',role:'img','aria-label':label});
+      [['D',d],['I',i],['G',gap],['R',r]].forEach(function(x){if(x[1]>0){var seg=el('i',{class:x[0]});seg.style.width=(x[1]/c.seats*100)+'%';b.appendChild(seg);}});
+      b.appendChild(el('span',{text:'D '+d}));b.appendChild(el('span',{class:'r',text:'R '+r}));return b;}
+    g.appendChild(bar(c.d26,c.r26,c.i26,c.gap26,'2026: D '+c.d26+', R '+c.r26+', other '+c.i26));
+    g.appendChild(bar(c.d27,c.r27,c.i27,0,'2027 projected: D '+c.d27+', R '+c.r27+', other '+c.i27));
+    var note='2026 on top, 2027 projected below. Majority '+(c.maj26==='No majority'?'none':c.maj26)+' to '+(c.maj27==='No majority'?'none':c.maj27)+'.';
+    if(c.toD||c.toR)note+=' '+c.toD+' seats change to D, '+c.toR+' to R.';
+    if(c.unc)note+=' '+c.unc+' too close to call.';
+    if(c.gap26)note+=' '+c.gap26+' seat has no 2026 holder in the roster.';
+    g.appendChild(el('div',{class:'bnote',text:note}));
+    host.appendChild(g);
+  });
+}
+
+/* ---------- gaps ---------- */
+function renderGaps(){
+  var ul=document.getElementById('gapList'); ul.textContent='';
+  function li(b,t){ul.appendChild(el('li',null,[el('b',{text:b}),el('span',{text:t})]));}
+  var unc=D0.unc.map(function(s){return s.st+' '+s.ch+' '+s.d;}).join(', ');
+  li('Nothing is certified','Every result is unofficial. Ballotpedia and the official state files agree on the winner and party for '+D0.conf.toLocaleString()+' of '+D0.S.length.toLocaleString()+' seats. A check of 131 randomly chosen seats on live Ballotpedia pages found no mismatches.');
+  li('Ten races are too close to call ('+D0.unc.length+' seats in the data)',unc+'. The page shows the leader on the official count or the apparent winner. Minnesota Senate 4 and 33 and House 32A are separated by 4, 42 and 22 votes.');
+  li('Maine has changed since the data was pulled','The Maine Secretary of State had not posted legislative results. Maine uses the House Clerk and Senate apparent winners lists. Recounts reported after Nov 18 for Senate 18 and House 94 and 96 are not included.');
+  li('Six seats have no 2026 holder in the roster','Colorado Senate 21, Minnesota House 21A, New Mexico House 37, 41 and 64, and New York Senate 12. For these, "changed hands" is an assumption, because the prior holder is unknown. Colorado House 32 lists two names and is counted once.');
+  li('New Mexico House 64 has no known 2027 holder','The Republican winner withdrew but stayed on the ballot and won unopposed. A replacement has not been named.');
+  li('Maine\'s two non-voting tribal seats are left out','The Houlton Band of Maliseet Indians and Passamaquoddy Tribe seats are not counted in the 151 voting Maine House seats.');
+  li('New Jersey shows no change','New Jersey held no legislative election in 2026. The Assembly was elected in 2025 and the Senate in 2023. Any shift from the 2025 Assembly election has not been analyzed.');
+  li('Committee assignments for 2027 are not known','A winner does not automatically take a defeated member\'s committee seat. The majority party sets assignments after swearing-in. This page shows whose seat changed hands, not who will sit on each committee next year.');
+  li('The committee list comes from a public roster','Committee members come from the Open States public data snapshot of Nov 2, 2026, checked against official pages for all 13 committees. Maine\'s House chair was corrected from that data. Oregon\'s House committee is the interim version and needs Kevin\'s confirmation.');
+  li('Only seven states, 13 committees','The other 43 states are not included, and no relevant committee has been named for them yet.');
+  li('Party is a proxy','Independent or other means anyone not clearly Democratic or Republican. Seven candidates were nominated by both major parties and were coded from the 2026 officeholder party.');
+  document.getElementById('foot').textContent='Sources. Open States roster (Nov 2 snapshot), Ballotpedia district pages and official results from the Minnesota, Oregon, Colorado, New Mexico and New York election offices, plus the Maine House Clerk and Senate winners lists. Data as of '+ASOF+'. Unofficial.';
+}
+
+/* ---------- Excel export ---------- */
+var FILL={D:'FFDCE9F7',R:'FFFBDADA',I:'FFE9DEF5'};
+function statusText(s){ if(s.nonvoting)return 'Non-voting seat'; if(s.unc)return 'Too close to call (leader shown)'; if(!s.up)return 'Seat not up in 2026'; return s.conf?'Called, unofficial':'Not confirmed'; }
+function whatHappened(s){ if(s.gap)return 'Prior holder not in roster'; return plainOutcome(s.oc); }
+function buildWorkbook(opts){
+  var wb=new ExcelJS.Workbook(); wb.creator='NCRC Research'; wb.created=new Date();
+  var banner='PRELIMINARY. UNOFFICIAL. NO STATE HAS CERTIFIED. Internal to NCRC. Do not cite. Data as of '+ASOF+'.';
+  var ws=wb.addWorksheet('Start here',{views:[{showGridLines:false}]});
+  ws.columns=[{width:30},{width:100}];
+  var r=ws.addRow(['State legislature seat changes, 2026 elections']); r.getCell(1).font={bold:true,size:18}; ws.mergeCells(r.number,1,r.number,2);
+  r=ws.addRow([banner]); ws.mergeCells(r.number,1,r.number,2); r.getCell(1).font={bold:true,color:{argb:'FF4A3500'}}; r.getCell(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF3D1'}}; r.getCell(1).alignment={wrapText:true,vertical:'middle'}; r.height=34;
+  ws.addRow([]);
+  var d=D0, st=DATA.committees;
+  var info=[
+   ['Question this answers','Which seats in OR, MN, NY, NJ, CO, NM and ME changed hands after the Nov 3, 2026 elections, and is the person who held each seat on one of the 13 committees Kevin Hill named?'],
+   ['Certification status','No state has certified as of Nov 19, 2026. Minnesota was scheduled to certify Nov 19. New Mexico and Colorado are expected Nov 24 to Nov 30. Oregon, New York and Maine are not confirmed. Maine recounts after Nov 18 are not reflected.'],
+   ['What "changed hands" means','The person projected to hold the seat in 2027 is different from the person who held it in 2026. A winner does not automatically take a defeated member\'s committee seat. 2027 committee assignments are not known yet.'],
+   ['Headline',d.mHands.length+' of '+d.members.length+' named committee members hold a seat that changed hands. '+d.r2d+' changed from R to D and '+d.d2r+' from D to R. Overall, '+d.hands.length+' of '+d.voting.length+' seats changed hands and '+d.partyChg.length+' changed party.'],
+   ['Colors','Blue cells are Democrats, red cells are Republicans, purple cells are independent or other. A tinted row means the seat changed party.'],
+   ['Tab: Committee members','All '+d.members.length+' members of the 13 committees, with what happened to each seat.'],
+   ['Tab: Seats changed hands','Every seat where the holder changed, with a column showing whether the 2026 holder was on a named committee.'],
+   ['Tab: Committee summary','One row per committee.'],
+   ['Tab: Chambers','Seats by party in 2026 and projected for 2027, for each of the 14 chambers.'],
+   ['Tab: All seats','Every seat in the seven states.'],
+   ['Tab: Known gaps','What the data cannot tell you yet.'],
+   ['Sources','Open States roster (Nov 2 snapshot), Ballotpedia district pages and official state results. Ballotpedia-derived data is for internal NCRC use only.'],
+   ['Party','Party is a proxy only. Independent or other means anyone not clearly Democratic or Republican.']
+  ];
+  info.forEach(function(x){var row=ws.addRow(x); row.getCell(1).font={bold:true}; row.getCell(1).alignment={vertical:'top',wrapText:true}; row.getCell(2).alignment={wrapText:true,vertical:'top'};});
+  function sheet(name,cols,rows,partyIdx,flipFn,wide){
+    var w=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:2}]});
+    w.columns=cols.map(function(c){return {width:c.w};});
+    var b=w.addRow([banner]); w.mergeCells(1,1,1,cols.length); b.getCell(1).font={bold:true,color:{argb:'FF4A3500'}}; b.getCell(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF3D1'}}; b.height=22;
+    var h=w.addRow(cols.map(function(c){return c.h;})); h.height=34;
+    h.eachCell(function(c){c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF0D0E10'}};c.alignment={wrapText:true,vertical:'middle'};});
+    rows.forEach(function(rw){
+      var row=w.addRow(rw.map(function(v){return v==null?'':v;}));
+      row.eachCell(function(c){c.alignment={wrapText:true,vertical:'top'};c.border={bottom:{style:'thin',color:{argb:'FFDFE0E3'}}};});
+      (partyIdx||[]).forEach(function(i){var c=row.getCell(i+1); var f=FILL[c.value]; if(f){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:f}};c.alignment={horizontal:'center',vertical:'top'};c.font={bold:true};}});
+      if(flipFn&&flipFn(rw)){row.getCell(1).font={bold:true};}
+    });
+    w.autoFilter={from:{row:2,column:1},to:{row:2,column:cols.length}};
+    return w;
+  }
+  var seatRowsAll=function(list){return list.map(function(s){return [STATE_NAME[s.st],s.ch,s.d,s.h26||'Not in roster',s.p26,s.h27||'Not known yet',s.p27,s.hands?'Yes':'No',whatHappened(s),partyMove(s.p26,s.p27),s.cm?'Yes':'No',s.cm?s.cm.replace(':',''):'',s.cm?roleNice(s.role):'',statusText(s)];});};
+  var seatCols=[{h:'State',w:14},{h:'Chamber',w:11},{h:'District',w:10},{h:'2026 holder',w:26},{h:'2026 party',w:9},{h:'2027 projected holder',w:26},{h:'2027 party',w:9},{h:'Seat changed hands?',w:12},{h:'What happened',w:34},{h:'Party change?',w:12},{h:'Held by a named committee member?',w:16},{h:'Committee',w:40},{h:'Committee role',w:14},{h:'Result status',w:26}];
+  if(opts&&opts.onlyList){
+    sheet('Seats shown',seatCols,seatRowsAll(opts.onlyList),[4,6]);
+    return wb;
+  }
+  var mrows=[]; st.forEach(function(c){c.members.forEach(function(m){var s=d.seatMap[c.st+'|'+m.ch+'|'+m.d]; var hands=!!(s&&s.hands);
+    mrows.push([c.name.replace(':',''),STATE_NAME[c.st],m.ch,m.d,m.name,m.p26,roleNice(m.role),hands?'Yes':'No',plainOutcome(m.oc),m.h27||'Not known yet',m.p27,partyMove(m.p26,m.p27),isUnc(m.oc)?'Too close to call (leader shown)':(/Holdover/.test(m.oc)?'Seat not up in 2026':'Called, unofficial')]);});});
+  mrows.sort(function(a,b){return (a[7]==='Yes'?0:1)-(b[7]==='Yes'?0:1)||a[0].localeCompare(b[0]);});
+  sheet('Committee members',[{h:'Committee',w:42},{h:'State',w:14},{h:'Chamber',w:11},{h:'District',w:9},{h:'Member in 2026',w:26},{h:'2026 party',w:9},{h:'Role',w:14},{h:'Seat changed hands?',w:12},{h:'What happened',w:34},{h:'2027 projected holder',w:26},{h:'2027 party',w:9},{h:'Party change?',w:12},{h:'Result status',w:26}],mrows,[5,10]);
+  sheet('Seats changed hands',seatCols,seatRowsAll(d.hands.slice().sort(function(a,b){return STATE_ORDER.indexOf(a.st)-STATE_ORDER.indexOf(b.st)||a.ch.localeCompare(b.ch)||a.d.localeCompare(b.d,undefined,{numeric:true});})),[4,6]);
+  sheet('Committee summary',[{h:'Committee',w:46},{h:'State',w:14},{h:'Members',w:10},{h:'2026 D',w:8},{h:'2026 R',w:8},{h:'2026 other',w:10},{h:'Seats that changed hands',w:14},{h:'Seats that changed party',w:14},{h:'R to D',w:8},{h:'D to R',w:8},{h:'Too close to call',w:12}],
+    st.map(function(c){return [c.name.replace(':',''),STATE_NAME[c.st],c.n,c.d26,c.r26,c.i26,c.hands,c.party,c.r2d,c.d2r,c.unc];}),[]);
+  sheet('Chambers',[{h:'State',w:14},{h:'Chamber',w:11},{h:'Seats',w:8},{h:'2026 D',w:8},{h:'2026 R',w:8},{h:'2026 other',w:10},{h:'2026 holder not in roster',w:12},{h:'2027 D',w:8},{h:'2027 R',w:8},{h:'2027 other',w:10},{h:'Seats changing to D',w:11},{h:'Seats changing to R',w:11},{h:'Too close to call',w:11},{h:'Majority 2026',w:13},{h:'Majority 2027',w:13}],
+    DATA.chambers.map(function(c){return [STATE_NAME[c.st],c.ch,c.seats,c.d26,c.r26,c.i26,c.gap26,c.d27,c.r27,c.i27,c.toD,c.toR,c.unc,c.maj26,c.maj27];}),[]);
+  sheet('All seats',seatCols,seatRowsAll(d.S.filter(function(s){return !s.nonvoting;})),[4,6]);
+  var gl=Array.prototype.map.call(document.querySelectorAll('#gapList li'),function(li){return [li.querySelector('b').textContent,li.querySelector('span').textContent];});
+  var gw=sheet('Known gaps',[{h:'Gap',w:42},{h:'What it means',w:110}],gl,[]);
+  return wb;
+}
+async function save(wb,name){
+  var msg=document.getElementById('dlmsg'); msg.textContent='Preparing the file...';
+  try{
+    var buf=await wb.xlsx.writeBuffer();
+    if(downloads){ await downloads.save({filename:name,data:buf}); }
+    else{ var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); var u=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},4000); }
+    msg.textContent='Saved. Open it in Excel.';
+  }catch(e){ msg.textContent=(e&&e.code==='declined')?'Download cancelled.':'The download did not start. Try again.'; }
+}
+function stamp(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+async function initDownloads(){
+  try{ downloads=(window.claude&&window.claude.use)?await window.claude.use('downloads'):null; }catch(e){downloads=null;}
+  if(typeof ExcelJS==='undefined'){document.getElementById('dlmsg').textContent='Excel download is not available right now. Reload the page.';return;}
+  var a=document.getElementById('dlAll'), v=document.getElementById('dlView'); a.hidden=false; v.hidden=false;
+  a.addEventListener('click',function(){save(buildWorkbook(),'NCRC State Legislature Seat Changes PRELIMINARY '+stamp()+'.xlsx');});
+  v.addEventListener('click',function(){save(buildWorkbook({onlyList:seatRows()}),'NCRC Seats Shown PRELIMINARY '+stamp()+'.xlsx');});
+}
+
+/* ---------- boot ---------- */
+fetch('data.json').then(function(r){return r.json();}).then(function(j){
+  DATA=j; D0=derive(); renderStats(); renderMembers(); renderCommittees(); initFilters(); renderSeats(); renderBars(); renderGaps(); initDownloads();
+}).catch(function(e){document.getElementById('stats').textContent='The data file did not load. Reload the page.';});
+})();
+</script>
+
+</body>
+</html>
