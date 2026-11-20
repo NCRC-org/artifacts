@@ -144,9 +144,9 @@ footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(
 </div>
 
 <header class="top">
-  <div class="eyebrow">Research for Kevin Hill, Nov 2026</div>
-  <h1>Which seats changed hands, and who on Kevin's committees is affected?</h1>
-  <p class="muted">This page covers Oregon, Minnesota, New York, New Jersey, Colorado, New Mexico and Maine, and the 13 committees Kevin named. A seat "changed hands" when the person projected to hold it in 2027 is not the person who held it in 2026. A new winner does not automatically take the old member's committee seat, because 2027 committee assignments are not known yet.</p>
+  <div class="eyebrow">NCRC Research, Nov 2026</div>
+  <h1>Which seats changed hands, and who on the named committees is affected?</h1>
+  <p class="muted">This page covers Oregon, Minnesota, New York, New Jersey, Colorado, New Mexico and Maine, and the 13 committees selected for this analysis. A seat "changed hands" when the person projected to hold it in 2027 is not the person who held it in 2026. A new winner does not automatically take the old member's committee seat, because 2027 committee assignments are not known yet.</p>
   <div class="actions">
     <button class="btn" id="dlAll" hidden>Download everything as Excel</button>
     <span id="dlmsg"></span>
@@ -198,7 +198,7 @@ footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(
 
 <footer>
   <div id="foot"></div>
-  <div>Party is a proxy only. Kevin will assess individual legislators separately.</div>
+  <div>Party is a proxy only. Individual legislators should be assessed separately.</div>
 </footer>
 </div>
 
@@ -405,7 +405,7 @@ function renderGaps(){
   li('Maine\'s two non-voting tribal seats are left out','The Houlton Band of Maliseet Indians and Passamaquoddy Tribe seats are not counted in the 151 voting Maine House seats.');
   li('New Jersey shows no change','New Jersey held no legislative election in 2026. The Assembly was elected in 2025 and the Senate in 2023. Any shift from the 2025 Assembly election has not been analyzed.');
   li('Committee assignments for 2027 are not known','A winner does not automatically take a defeated member\'s committee seat. The majority party sets assignments after swearing-in. This page shows whose seat changed hands, not who will sit on each committee next year.');
-  li('The committee list comes from a public roster','Committee members come from the Open States public data snapshot of Nov 2, 2026, checked against official pages for all 13 committees. Maine\'s House chair was corrected from that data. Oregon\'s House committee is the interim version and needs Kevin\'s confirmation.');
+  li('The committee list comes from a public roster','Committee members come from the Open States public data snapshot of Nov 2, 2026, checked against official pages for all 13 committees. Maine\'s House chair was corrected from that data. Oregon\'s House committee is the interim version and needs confirmation.');
   li('Only seven states, 13 committees','The other 43 states are not included, and no relevant committee has been named for them yet.');
   li('Party is a proxy','Independent or other means anyone not clearly Democratic or Republican. Seven candidates were nominated by both major parties and were coded from the 2026 officeholder party.');
   document.getElementById('foot').textContent='Sources. Open States roster (Nov 2 snapshot), Ballotpedia district pages and official results from the Minnesota, Oregon, Colorado, New Mexico and New York election offices, plus the Maine House Clerk and Senate winners lists. Data as of '+ASOF+'. Unofficial.';
@@ -425,7 +425,7 @@ function buildWorkbook(opts){
   ws.addRow([]);
   var d=D0, st=DATA.committees;
   var info=[
-   ['Question this answers','Which seats in OR, MN, NY, NJ, CO, NM and ME changed hands after the Nov 3, 2026 elections, and is the person who held each seat on one of the 13 committees Kevin Hill named?'],
+   ['Question this answers','Which seats in OR, MN, NY, NJ, CO, NM and ME changed hands after the Nov 3, 2026 elections, and is the person who held each seat on one of the 13 named committees?'],
    ['Certification status','No state has certified as of Nov 19, 2026. Minnesota was scheduled to certify Nov 19. New Mexico and Colorado are expected Nov 24 to Nov 30. Oregon, New York and Maine are not confirmed. Maine recounts after Nov 18 are not reflected.'],
    ['What "changed hands" means','The person projected to hold the seat in 2027 is different from the person who held it in 2026. A winner does not automatically take a defeated member\'s committee seat. 2027 committee assignments are not known yet.'],
    ['Headline',d.mHands.length+' of '+d.members.length+' named committee members hold a seat that changed hands. '+d.r2d+' changed from R to D and '+d.d2r+' from D to R. Overall, '+d.hands.length+' of '+d.voting.length+' seats changed hands and '+d.partyChg.length+' changed party.'],

@@ -1,6 +1,6 @@
 # State legislature seat changes (PRELIMINARY)
 
-Which seats in OR, MN, NY, NJ, CO, NM and ME changed hands after the Nov 3, 2026 elections, and whether the 2026 holder sits on one of the 13 committees Kevin Hill named.
+Which seats in OR, MN, NY, NJ, CO, NM and ME changed hands after the Nov 3, 2026 elections, and whether the 2026 holder sits on one of the 13 named committees.
 
 Status. Preliminary and unofficial. No state had certified as of Nov 19, 2026. Data pulled Nov 17 and 18, 2026. Not for citation.
 
