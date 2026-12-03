@@ -134,11 +134,11 @@ footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(
 <div class="wrap">
 
 <div class="warn" role="note" id="prelim">
-  <strong class="tag">Preliminary results. Not certified.</strong>
+  <strong class="tag">Preliminary results. Counts were taken before certification.</strong>
   <ul>
-    <li>No state in this analysis has certified its 2026 legislative results as of Nov 19, 2026. Every count here is unofficial and can change.</li>
-    <li>Minnesota's State Canvassing Board is scheduled to meet Nov 19. New Mexico and Colorado are expected to certify Nov 24 to Nov 30. Oregon, New York and Maine dates are not confirmed.</li>
-    <li>The data was pulled Nov 17 and 18. Maine recounts since then, including Senate 18 and House 94 and 96, are not reflected yet.</li>
+    <li>The counts here are unofficial. Most were taken Nov 17 and 18, before any state certified, and the official state files were not pulled again. Ballotpedia's note that totals may change until certified applies to every called race except Maine House 86.</li>
+    <li>News reports and state releases show Minnesota certified Nov 19, Maine Nov 23 and New Mexico Nov 24. Colorado, Oregon and New York were not confirmed. Minnesota Senate 4 is in a recount, with certification set for Dec 8.</li>
+    <li>The 10 seats that were uncalled on Nov 17 were re-read on Ballotpedia on Dec 3. Eight are now called. Minnesota Senate 4 and New York Senate 43 are still uncalled. The other districts were not re-read.</li>
     <li>Internal to NCRC. Do not cite or share outside NCRC. The files name individual legislators and rely on Ballotpedia data that is for internal use only.</li>
   </ul>
 </div>
@@ -208,7 +208,7 @@ footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(
 var DATA=null, downloads=null;
 var STATE_NAME={OR:'Oregon',MN:'Minnesota',NY:'New York',NJ:'New Jersey',CO:'Colorado',NM:'New Mexico',ME:'Maine'};
 var STATE_ORDER=['OR','MN','NY','NJ','CO','NM','ME'];
-var ASOF='Nov 17 to 18, 2026';
+var ASOF='Nov 17 to 18, 2026, with 10 seats re-read Dec 3, 2026';
 function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==='class')e.className=attrs[k];else if(k==='text')e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}
   (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
 function chip(p){return el('i',{class:'chip '+(p||'none'),text:p||'?'});}
@@ -397,9 +397,9 @@ function renderGaps(){
   var ul=document.getElementById('gapList'); ul.textContent='';
   function li(b,t){ul.appendChild(el('li',null,[el('b',{text:b}),el('span',{text:t})]));}
   var unc=D0.unc.map(function(s){return s.st+' '+s.ch+' '+s.d;}).join(', ');
-  li('Nothing is certified','Every result is unofficial. Ballotpedia and the official state files agree on the winner and party for '+D0.conf.toLocaleString()+' of '+D0.S.length.toLocaleString()+' seats. A check of 131 randomly chosen seats on live Ballotpedia pages found no mismatches.');
-  li('Ten races are too close to call ('+D0.unc.length+' seats in the data)',unc+'. The page shows the leader on the official count or the apparent winner. Minnesota Senate 4 and 33 and House 32A are separated by 4, 42 and 22 votes.');
-  li('Maine has changed since the data was pulled','The Maine Secretary of State had not posted legislative results. Maine uses the House Clerk and Senate apparent winners lists. Recounts reported after Nov 18 for Senate 18 and House 94 and 96 are not included.');
+  li('Counts were taken before certification','Every result is unofficial. Ballotpedia and the official state files agree on the winner and party for '+D0.conf.toLocaleString()+' of '+D0.S.length.toLocaleString()+' seats. A check of 131 randomly chosen seats on live Ballotpedia pages found no mismatches.');
+  li('Races too close to call ('+D0.unc.length+' seats in the data)',unc+'. The page shows the leader on the official count. Minnesota Senate 4 was separated by 4 votes in the Nov 18 file and is in a recount. Eight other seats that were uncalled on Nov 17 are now called on Ballotpedia.');
+  li('Maine official results were not re-pulled','Maine uses the House Clerk and Senate apparent winners lists from Nov 18. News reports say the Secretary of State certified Maine results Nov 23. Ballotpedia calls for Senate 18 (Democratic), House 86 (Democratic, certified) and House 94 and 96 were re-read Dec 2 and 3. The official Maine file was not compared again.');
   li('Six seats have no 2026 holder in the roster','Colorado Senate 21, Minnesota House 21A, New Mexico House 37, 41 and 64, and New York Senate 12. For these, "changed hands" is an assumption, because the prior holder is unknown. Colorado House 32 lists two names and is counted once.');
   li('New Mexico House 64 has no known 2027 holder','The Republican winner withdrew but stayed on the ballot and won unopposed. A replacement has not been named.');
   li('Maine\'s two non-voting tribal seats are left out','The Houlton Band of Maliseet Indians and Passamaquoddy Tribe seats are not counted in the 151 voting Maine House seats.');
@@ -417,7 +417,7 @@ function statusText(s){ if(s.nonvoting)return 'Non-voting seat'; if(s.unc)return
 function whatHappened(s){ if(s.gap)return 'Prior holder not in roster'; return plainOutcome(s.oc); }
 function buildWorkbook(opts){
   var wb=new ExcelJS.Workbook(); wb.creator='NCRC Research'; wb.created=new Date();
-  var banner='PRELIMINARY. UNOFFICIAL. NO STATE HAS CERTIFIED. Internal to NCRC. Do not cite. Data as of '+ASOF+'.';
+  var banner='PRELIMINARY. UNOFFICIAL. COUNTS TAKEN BEFORE CERTIFICATION. Internal to NCRC. Do not cite. Data as of '+ASOF+'.';
   var ws=wb.addWorksheet('Start here',{views:[{showGridLines:false}]});
   ws.columns=[{width:30},{width:100}];
   var r=ws.addRow(['State legislature seat changes, 2026 elections']); r.getCell(1).font={bold:true,size:18}; ws.mergeCells(r.number,1,r.number,2);
@@ -426,7 +426,7 @@ function buildWorkbook(opts){
   var d=D0, st=DATA.committees;
   var info=[
    ['Question this answers','Which seats in OR, MN, NY, NJ, CO, NM and ME changed hands after the Nov 3, 2026 elections, and is the person who held each seat on one of the 13 named committees?'],
-   ['Certification status','No state has certified as of Nov 19, 2026. Minnesota was scheduled to certify Nov 19. New Mexico and Colorado are expected Nov 24 to Nov 30. Oregon, New York and Maine are not confirmed. Maine recounts after Nov 18 are not reflected.'],
+   ['Certification status','Counts were taken Nov 17 and 18, before certification, and 10 seats were re-read on Ballotpedia Dec 3. News reports show Minnesota certified Nov 19, Maine Nov 23 and New Mexico Nov 24. Colorado, Oregon and New York were not confirmed. Minnesota Senate 4 is in a recount, with certification set for Dec 8.'],
    ['What "changed hands" means','The person projected to hold the seat in 2027 is different from the person who held it in 2026. A winner does not automatically take a defeated member\'s committee seat. 2027 committee assignments are not known yet.'],
    ['Headline',d.mHands.length+' of '+d.members.length+' named committee members hold a seat that changed hands. '+d.r2d+' changed from R to D and '+d.d2r+' from D to R. Overall, '+d.hands.length+' of '+d.voting.length+' seats changed hands and '+d.partyChg.length+' changed party.'],
    ['Colors','Blue cells are Democrats, red cells are Republicans, purple cells are independent or other. A tinted row means the seat changed party.'],
