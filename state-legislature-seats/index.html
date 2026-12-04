@@ -121,6 +121,9 @@ details.card[open]{grid-column:1/-1}
 :root[data-theme="dark"] .bar span{color:#0d0e10}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bar span{color:#0d0e10}}
 .bnote{font-size:13px;color:var(--fg2);grid-column:2}
+.brow{display:flex;align-items:center;gap:10px}
+.brow .bar{flex:1;min-width:0}
+.byear{flex:0 0 88px;font-size:13px;font-weight:600;color:var(--fg2)}
 @media (max-width:640px){.bgroup{grid-template-columns:1fr}.bname{grid-row:auto}.bnote{grid-column:1}}
 
 .gaps{display:flex;flex-direction:column;gap:12px;padding:0;margin:0;list-style:none}
@@ -137,7 +140,7 @@ footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(
   <strong class="tag">Preliminary results. Counts were taken before certification.</strong>
   <ul>
     <li>The counts here are unofficial. Most were taken Nov 17 and 18, before any state certified, and the official state files were not pulled again. Ballotpedia's note that totals may change until certified applies to every called race except Maine House 86.</li>
-    <li>News reports and state releases show Minnesota certified Nov 19, Maine Nov 23 and New Mexico Nov 24. Colorado, Oregon and New York were not confirmed. Minnesota Senate 4 is in a recount, with certification set for Dec 8.</li>
+    <li>News reports show Minnesota certified Nov 19, Maine Nov 23, New Mexico Nov 24 and Colorado Nov 27. Oregon is scheduled to certify Dec 10. No New York certification was found. Minnesota Senate 4 is in a recount, with certification set for Dec 8.</li>
     <li>The 10 seats that were uncalled on Nov 17 were re-read on Ballotpedia on Dec 3. Eight are now called. Minnesota Senate 4 and New York Senate 43 are still uncalled. The other districts were not re-read.</li>
     <li>Internal to NCRC. Do not cite or share outside NCRC. The files name individual legislators and rely on Ballotpedia data that is for internal use only.</li>
   </ul>
@@ -152,6 +155,8 @@ footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(
     <span id="dlmsg"></span>
   </div>
 </header>
+
+<div class="filters" id="stateBar"><label>Show state <select id="gState"><option value="">All seven states</option></select></label><span class="muted" id="gNote"></span></div>
 
 <div class="stats" id="stats"></div>
 
@@ -186,7 +191,7 @@ footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(
 
 <section id="chambers">
   <h2>Chamber control, 2026 and projected 2027</h2>
-  <p class="muted">Bars show seats by party. The line marks a majority. Striped seats are ones with no 2026 holder in the roster. New Jersey held no legislative election in 2026, so it shows no change.</p>
+  <p class="muted">Bars show seats by party, 2026 first and the 2027 projection second. The line marks a majority. Striped seats are ones with no 2026 holder in the roster. New Jersey held no legislative election in 2026, so it shows no change.</p>
   <div class="legend"><span><i class="chip D">D</i> Democrat</span><span><i class="chip I">I</i> Other</span><span><i class="chip R">R</i> Republican</span></div>
   <div class="bars" id="bars"></div>
 </section>
@@ -290,11 +295,16 @@ function derive(){
     conf:S.filter(function(s){return s.conf;}).length,
     unc:S.filter(function(s){return s.unc;})};
 }
-var D0;
+var D0, SEL='';
+function pick(a){return SEL?a.filter(function(x){return x.st===SEL;}):a;}
 
 /* ---------- headline ---------- */
 function renderStats(){
-  var d=D0, leadChanged=d.lead.filter(function(m){return m.hands;});
+  var d0=D0, mH=pick(d0.mHands);
+  var d={members:pick(d0.members),mHands:mH,hands:pick(d0.hands),voting:pick(d0.voting),partyChg:pick(d0.partyChg),lead:pick(d0.lead),
+    r2d:mH.filter(function(m){return m.p26==='R'&&m.p27==='D';}).length,d2r:mH.filter(function(m){return m.p26==='D'&&m.p27==='R';}).length,
+    mUnc:mH.filter(function(m){return isUnc(m.oc);}).length};
+  var leadChanged=d.lead.filter(function(m){return m.hands;});
   var leadParty=leadChanged.filter(function(m){return m.p26!==m.p27;}).length;
   var st=document.getElementById('stats'); st.textContent='';
   function stat(n,l,hot){var e=el('div',{class:'stat'+(hot?' hot':'')},[el('div',{class:'n',text:String(n)}),el('div',{class:'l',text:l})]);st.appendChild(e);}
@@ -312,10 +322,11 @@ function renderMembers(){
   var t=document.getElementById('memTable'); t.textContent='';
   var head=el('tr',null,['Committee','Role','Seat','2026 holder','2027 projected holder','What happened','Original sources'].map(function(h){return el('th',{text:h});}));
   t.appendChild(el('thead',null,[head]));
-  var rows=D0.mHands.slice().sort(function(a,b){
+  var rows=pick(D0.mHands).slice().sort(function(a,b){
     var ap=a.p26!==a.p27?0:1,bp=b.p26!==b.p27?0:1; if(ap!==bp)return ap-bp;
     return a.committee.localeCompare(b.committee)||a.d.localeCompare(b.d,undefined,{numeric:true});});
   var tb=el('tbody');
+  if(!rows.length){var er=el('tr'),ec=el('td',{text:'No named committee member seats changed hands in '+(SEL?STATE_NAME[SEL]:'these states')+'.'});ec.setAttribute('colspan','7');er.appendChild(ec);tb.appendChild(er);}
   rows.forEach(function(m){
     var chg=m.p26!==m.p27;
     var tr=el('tr',{class:chg?('flip '+(m.p27==='D'?'toD':'')):''});
@@ -335,7 +346,7 @@ function renderMembers(){
 /* ---------- committees ---------- */
 function renderCommittees(){
   var host=document.getElementById('cgroups'); host.textContent='';
-  var byState={}; DATA.committees.forEach(function(c){(byState[c.st]=byState[c.st]||[]).push(c);});
+  var byState={}; DATA.committees.forEach(function(c){if(SEL&&c.st!==SEL)return;(byState[c.st]=byState[c.st]||[]).push(c);});
   var seatMap=D0.seatMap;
   STATE_ORDER.forEach(function(st){
     if(!byState[st])return;
@@ -409,13 +420,18 @@ function initFilters(){
   var sS=document.getElementById('fState'), sC=document.getElementById('fCh');
   STATE_ORDER.forEach(function(s){sS.appendChild(el('option',{value:s,text:STATE_NAME[s]}));});
   var chs={}; D0.S.forEach(function(s){chs[s.ch]=1;}); Object.keys(chs).sort().forEach(function(c){sC.appendChild(el('option',{value:c,text:c}));});
+  var gS=document.getElementById('gState');
+  STATE_ORDER.forEach(function(k){gS.appendChild(el('option',{value:k,text:STATE_NAME[k]}));});
+  gS.addEventListener('change',function(){SEL=gS.value;sS.value=SEL;
+    document.getElementById('gNote').textContent=SEL?('Showing '+STATE_NAME[SEL]+' only. The Excel download still covers all states.'):'';
+    renderStats();renderMembers();renderCommittees();renderSeats();renderBars();});
   ['fCom','fParty','fState','fCh','fQ'].forEach(function(id){document.getElementById(id).addEventListener(id==='fQ'?'input':'change',renderSeats);});
 }
 
 /* ---------- chambers ---------- */
 function renderBars(){
   var host=document.getElementById('bars'); host.textContent='';
-  DATA.chambers.slice().sort(function(a,b){return STATE_ORDER.indexOf(a.st)-STATE_ORDER.indexOf(b.st)||a.ch.localeCompare(b.ch);}).forEach(function(c){
+  DATA.chambers.filter(function(c){return !SEL||c.st===SEL;}).sort(function(a,b){return STATE_ORDER.indexOf(a.st)-STATE_ORDER.indexOf(b.st)||a.ch.localeCompare(b.ch);}).forEach(function(c){
     var g=el('div',{class:'bgroup'});
     var nm=el('div',{class:'bname',text:STATE_NAME[c.st]+' '+c.ch}); nm.appendChild(el('small',{text:c.seats+' seats'}));
     g.appendChild(nm);
@@ -423,9 +439,10 @@ function renderBars(){
       var b=el('div',{class:'bar',role:'img','aria-label':label});
       [['D',d],['I',i],['G',gap],['R',r]].forEach(function(x){if(x[1]>0){var seg=el('i',{class:x[0]});seg.style.width=(x[1]/c.seats*100)+'%';b.appendChild(seg);}});
       b.appendChild(el('span',{text:'D '+d}));b.appendChild(el('span',{class:'r',text:'R '+r}));return b;}
-    g.appendChild(bar(c.d26,c.r26,c.i26,c.gap26,'2026: D '+c.d26+', R '+c.r26+', other '+c.i26));
-    g.appendChild(bar(c.d27,c.r27,c.i27,0,'2027 projected: D '+c.d27+', R '+c.r27+', other '+c.i27));
-    var note='2026 on top, 2027 projected below. Majority '+(c.maj26==='No majority'?'none':c.maj26)+' to '+(c.maj27==='No majority'?'none':c.maj27)+'.';
+    function brow(yr,bb){return el('div',{class:'brow'},[el('div',{class:'byear',text:yr}),bb]);}
+    g.appendChild(brow('2026',bar(c.d26,c.r26,c.i26,c.gap26,'2026: D '+c.d26+', R '+c.r26+', other '+c.i26)));
+    g.appendChild(brow('2027 (proj.)',bar(c.d27,c.r27,c.i27,0,'2027 projected: D '+c.d27+', R '+c.r27+', other '+c.i27)));
+    var note='Majority '+(c.maj26==='No majority'?'none':c.maj26)+' to '+(c.maj27==='No majority'?'none':c.maj27)+'.';
     if(c.toD||c.toR)note+=' '+c.toD+' seats change to D, '+c.toR+' to R.';
     if(c.unc)note+=' '+c.unc+' too close to call.';
     if(c.gap26)note+=' '+c.gap26+' seat has no 2026 holder in the roster.';
@@ -469,7 +486,7 @@ function buildWorkbook(opts){
   var d=D0, st=DATA.committees;
   var info=[
    ['Question this answers','Which seats in OR, MN, NY, NJ, CO, NM and ME changed hands after the Nov 3, 2026 elections, and is the person who held each seat on one of the 13 named committees?'],
-   ['Certification status','Counts were taken Nov 17 and 18, before certification, and 10 seats were re-read on Ballotpedia Dec 3. News reports show Minnesota certified Nov 19, Maine Nov 23 and New Mexico Nov 24. Colorado, Oregon and New York were not confirmed. Minnesota Senate 4 is in a recount, with certification set for Dec 8.'],
+   ['Certification status','Counts were taken Nov 17 and 18, before certification, and 10 seats were re-read on Ballotpedia Dec 3. News reports show Minnesota certified Nov 19, Maine Nov 23, New Mexico Nov 24 and Colorado Nov 27. Oregon is scheduled to certify Dec 10. No New York certification was found. Minnesota Senate 4 is in a recount, with certification set for Dec 8.'],
    ['What "changed hands" means','The person projected to hold the seat in 2027 is different from the person who held it in 2026. A winner does not automatically take a defeated member\'s committee seat. 2027 committee assignments are not known yet.'],
    ['Headline',d.mHands.length+' of '+d.members.length+' named committee members hold a seat that changed hands. '+d.r2d+' changed from R to D and '+d.d2r+' from D to R. Overall, '+d.hands.length+' of '+d.voting.length+' seats changed hands and '+d.partyChg.length+' changed party.'],
    ['Colors','Blue cells are Democrats, red cells are Republicans, purple cells are independent or other. A tinted row means the seat changed party.'],
