@@ -127,7 +127,7 @@ details.card[open]{grid-column:1/-1}
 .gaps li{border-left:4px solid var(--warn-line);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:2px}
 .gaps b{font-weight:600}
 footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(--fg2);display:flex;flex-direction:column;gap:6px}
-</style>
+.srcs{white-space:nowrap;font-size:12px}.srclist li{margin:6px 0}.srclist ul{margin-top:4px}</style>
 </head>
 <body>
 
@@ -196,6 +196,37 @@ footer{border-top:2px solid var(--fg);padding-top:14px;font-size:14px;color:var(
   <ul class="gaps" id="gapList"></ul>
 </section>
 
+<section id="sources">
+  <h2>Original documents, to check each number</h2>
+  <p class="muted">Every seat in the tables above links to its Ballotpedia district page, the state's official results and the Open States roster folder. The Excel download carries the same links. Winners, party and vote counts come from these pages. Counts were read Nov 16 to 18 and the 10 seats uncalled on Nov 17 were re-read Dec 3, so a live page may now show newer or certified numbers.</p>
+  <ul class="srclist">
+    <li><b>Seat holders and committee members before the election.</b> <a href="https://github.com/openstates/people/commit/29f0084234" target="_blank" rel="noopener">Open States people repository, snapshot of Nov 2, 2026 (commit 29f0084234)</a>. Folders by state, each with <code>legislature</code> (roster and party) and <code>committees</code> (member lists and roles): <span id="osLinks"></span></li>
+    <li><b>Who won each seat.</b> Ballotpedia district pages, one per seat. The address follows one pattern, for example <a href="https://ballotpedia.org/Maine_House_of_Representatives_District_86" target="_blank" rel="noopener">Maine House District 86</a>. Ballotpedia is a secondary source. Each called race says that totals may change until certified.</li>
+    <li><b>Official results used as a cross-check (pulled Nov 18).</b>
+      <ul>
+        <li><a href="https://electionresultsfiles.sos.mn.gov/20261103/LegislativeByDistrict.txt" target="_blank" rel="noopener">Minnesota House results file</a> and <a href="https://electionresultsfiles.sos.mn.gov/20261103/stsenate.txt" target="_blank" rel="noopener">Senate results file</a></li>
+        <li><a href="https://results.oregonvotes.gov/" target="_blank" rel="noopener">Oregon Secretary of State results</a> (legislative export)</li>
+        <li><a href="https://results.enr.clarityelections.com/CO/127407/" target="_blank" rel="noopener">Colorado Secretary of State results</a></li>
+        <li><a href="https://electionresults.sos.nm.gov/" target="_blank" rel="noopener">New Mexico Secretary of State results</a> (each New Mexico seat links to its contest page)</li>
+        <li><a href="https://nyenr.elections.ny.gov/" target="_blank" rel="noopener">New York State Board of Elections results</a></li>
+        <li><a href="https://legislature.maine.gov/house/Documents/ApparentWinners" target="_blank" rel="noopener">Maine House Clerk, members apparently elected</a> and <a href="https://legislature.maine.gov/uploads/visual_edit/2026-senate-apparent-winners-1.pdf" target="_blank" rel="noopener">Maine Senate apparent winners (PDF)</a>. The Maine Secretary of State had not posted legislative results on Nov 18. <a href="https://www.maine.gov/sos/elections-voting/election-results-data" target="_blank" rel="noopener">Maine election results page</a></li>
+      </ul>
+    </li>
+    <li><b>Official committee pages.</b> Rosters on each legislature's own site. These show current membership, so they can differ from the Nov 2 Open States snapshot if assignments changed.
+      <ul>
+        <li>Oregon: <a href="https://olis.oregonlegislature.gov/liz/committees/assignments/committee" target="_blank" rel="noopener">committee assignments page</a>, covering both the House Commerce and Consumer Protection and Senate Labor and Business interim rosters for 2025 to 2026. The committees' own overview pages list no names.</li>
+        <li>Minnesota: <a href="https://www.house.mn.gov/Committees/members/94004" target="_blank" rel="noopener">House Commerce Finance and Policy</a> and <a href="https://www.mnsenate.gov/committees/committee_bio.php?cmte_id=3118&amp;ls=94" target="_blank" rel="noopener">Senate Commerce and Consumer Protection</a></li>
+        <li>New York: <a href="https://www.nysenate.gov/committees/insurance" target="_blank" rel="noopener">Senate Insurance</a> and <a href="https://nyassembly.gov/comm/?id=23&amp;sec=mem" target="_blank" rel="noopener">Assembly Insurance</a>. The pages show no session year.</li>
+        <li>Colorado: <a href="https://leg.colorado.gov/committees/2026A/senate/BusinessLaborTechnology" target="_blank" rel="noopener">Senate Business, Labor, and Technology</a> and <a href="https://leg.colorado.gov/committees/2026A/house/BusinessAffairsLabor" target="_blank" rel="noopener">House Business Affairs and Labor</a> (2026 regular session)</li>
+        <li>New Mexico: <a href="https://www.nmlegis.gov/Committee/Standing_Committee?CommitteeCode=STBTC" target="_blank" rel="noopener">Senate Tax, Business and Transportation</a> and <a href="https://www.nmlegis.gov/Committee/Standing_Committee?CommitteeCode=HCEDC" target="_blank" rel="noopener">House Commerce and Economic Development</a>. The pages show no session year.</li>
+        <li>Maine: <a href="https://legislature.maine.gov/house/Committees/CommitteeMembersJoint?Legislature=132" target="_blank" rel="noopener">Health Coverage, Insurance and Financial Services, 132nd Legislature</a>. The 133rd Legislature (2027 to 2028) has no roster posted yet.</li>
+        <li>New Jersey: the official pages (<a href="https://www.njleg.gov/committees/senate-committees" target="_blank" rel="noopener">Senate committees</a>, <a href="https://www.njleg.gov/committees/assembly-committees" target="_blank" rel="noopener">Assembly committees</a>) did not load member lists when checked on Dec 3. Not verified. Check in a browser.</li>
+      </ul>
+    </li>
+    <li><b>New Jersey.</b> No 2026 legislative election, so every New Jersey seat carries over its holder from the Open States roster.</li>
+  </ul>
+</section>
+
 <footer>
   <div id="foot"></div>
   <div>Party is a proxy only. Individual legislators should be assessed separately.</div>
@@ -212,6 +243,17 @@ var ASOF='Nov 17 to 18, 2026, with 10 seats re-read Dec 3, 2026';
 function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==='class')e.className=attrs[k];else if(k==='text')e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}
   (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
 function chip(p){return el('i',{class:'chip '+(p||'none'),text:p||'?'});}
+var OSC='29f0084234';
+var BPP={'CO|House':'Colorado_House_of_Representatives_District_','CO|Senate':'Colorado_State_Senate_District_','MN|House':'Minnesota_House_of_Representatives_District_','MN|Senate':'Minnesota_State_Senate_District_','NY|Assembly':'New_York_State_Assembly_District_','NY|Senate':'New_York_State_Senate_District_','NM|House':'New_Mexico_House_of_Representatives_District_','NM|Senate':'New_Mexico_State_Senate_District_','ME|House':'Maine_House_of_Representatives_District_','ME|Senate':'Maine_State_Senate_District_','OR|House':'Oregon_House_of_Representatives_District_','OR|Senate':'Oregon_State_Senate_District_'};
+var OFFU={'MN|House':['Minnesota Secretary of State results file','https://electionresultsfiles.sos.mn.gov/20261103/LegislativeByDistrict.txt'],'MN|Senate':['Minnesota Secretary of State results file','https://electionresultsfiles.sos.mn.gov/20261103/stsenate.txt'],'OR':['Oregon Secretary of State results','https://results.oregonvotes.gov/'],'CO':['Colorado Secretary of State results','https://results.enr.clarityelections.com/CO/127407/'],'NM':['New Mexico Secretary of State results','https://electionresults.sos.nm.gov/'],'NY':['New York State Board of Elections results','https://nyenr.elections.ny.gov/'],'ME|House':['Maine House Clerk, members apparently elected','https://legislature.maine.gov/house/Documents/ApparentWinners'],'ME|Senate':['Maine Senate apparent winners (PDF)','https://legislature.maine.gov/uploads/visual_edit/2026-senate-apparent-winners-1.pdf']};
+function bpUrl(s){if(s.nonvoting)return null;var p=BPP[s.st+'|'+s.ch];return p?'https://ballotpedia.org/'+p+s.d:null;}
+function offUrl(s){if(s.nonvoting||s.st==='NJ')return null;if(s.ou)return [OFFU.NM[0]+' (this contest)',s.ou];return OFFU[s.st+'|'+s.ch]||OFFU[s.st]||null;}
+function rosterUrl(s){return 'https://github.com/openstates/people/tree/'+OSC+'/data/'+s.st.toLowerCase()+'/legislature';}
+function lnk(t,h){return el('a',{href:h,target:'_blank',rel:'noopener',text:t});}
+function srcCell(s){var td=el('td',{class:'srcs'});var b=bpUrl(s),o=offUrl(s),first=true;
+  function add(t,h){if(!first)td.appendChild(document.createTextNode(' · '));td.appendChild(lnk(t,h));first=false;}
+  if(b)add('Ballotpedia',b); if(o)add('Official results',o[1]); add('Roster',rosterUrl(s));
+  return td;}
 function person(name,p,fallback){var s=el('span',{class:'person'});s.appendChild(chip(p));s.appendChild(document.createTextNode(name||fallback||'Not known yet'));return s;}
 function isUnc(oc){return /^Uncalled|Too close/.test(oc||'');}
 function plainOutcome(oc){
@@ -268,7 +310,7 @@ function renderStats(){
 /* ---------- core table: committee members whose seat changed hands ---------- */
 function renderMembers(){
   var t=document.getElementById('memTable'); t.textContent='';
-  var head=el('tr',null,['Committee','Role','Seat','2026 holder','2027 projected holder','What happened'].map(function(h){return el('th',{text:h});}));
+  var head=el('tr',null,['Committee','Role','Seat','2026 holder','2027 projected holder','What happened','Original sources'].map(function(h){return el('th',{text:h});}));
   t.appendChild(el('thead',null,[head]));
   var rows=D0.mHands.slice().sort(function(a,b){
     var ap=a.p26!==a.p27?0:1,bp=b.p26!==b.p27?0:1; if(ap!==bp)return ap-bp;
@@ -285,7 +327,7 @@ function renderMembers(){
     var what=[]; what.push(chg?('Party change, '+m.p26+' to '+m.p27):'Same party');
     var w=el('td',null,[document.createTextNode(plainOutcome(m.oc)+'. '+what[0]+'. ')]);
     if(isUnc(m.oc))w.appendChild(el('span',{class:'tag2 unc',text:'Too close to call'}));
-    tr.appendChild(w); tb.appendChild(tr);
+    tr.appendChild(w); tr.appendChild(srcCell({st:m.st,ch:m.ch,d:m.d,nonvoting:false,ou:(D0.seatMap[m.st+'|'+m.ch+'|'+m.d]||{}).ou})); tb.appendChild(tr);
   });
   t.appendChild(tb);
 }
@@ -348,7 +390,7 @@ function seatRows(){
 }
 function renderSeats(){
   var rows=seatRows(); var t=document.getElementById('seatTable'); t.textContent='';
-  t.appendChild(el('thead',null,[el('tr',null,['Seat','2026 holder','2027 projected holder','What happened','On a named committee?'].map(function(h){return el('th',{text:h});}))]));
+  t.appendChild(el('thead',null,[el('tr',null,['Seat','2026 holder','2027 projected holder','What happened','On a named committee?','Original sources'].map(function(h){return el('th',{text:h});}))]));
   var tb=el('tbody');
   rows.slice(0,400).forEach(function(s){
     var tr=el('tr',{class:s.party?('flip '+(s.p27==='D'?'toD':'')):''});
@@ -359,7 +401,7 @@ function renderSeats(){
     if(s.unc)w.appendChild(el('span',{class:'tag2 unc',text:'Too close to call'}));
     tr.appendChild(w);
     var c=el('td'); if(s.cm){c.appendChild(el('span',{class:'tag2 com',text:'Yes'}));c.appendChild(document.createTextNode(' '+s.cm.replace(':','')+' ('+roleNice(s.role).toLowerCase()+')'));}else c.textContent='No';
-    tr.appendChild(c); tb.appendChild(tr);});
+    tr.appendChild(c); tr.appendChild(srcCell(s)); tb.appendChild(tr);});
   t.appendChild(tb);
   document.getElementById('seatCount').textContent=rows.length+' seats shown'+(rows.length>400?'. The first 400 are on screen, and the Excel download has all of them.':'.');
 }
@@ -408,6 +450,7 @@ function renderGaps(){
   li('The committee list comes from a public roster','Committee members come from the Open States public data snapshot of Nov 2, 2026, checked against official pages for all 13 committees. Maine\'s House chair was corrected from that data. Oregon\'s House committee is the interim version and needs confirmation.');
   li('Only seven states, 13 committees','The other 43 states are not included, and no relevant committee has been named for them yet.');
   li('Party is a proxy','Independent or other means anyone not clearly Democratic or Republican. Seven candidates were nominated by both major parties and were coded from the 2026 officeholder party.');
+  var osl=document.getElementById('osLinks'); STATE_ORDER.forEach(function(k,i){if(i)osl.appendChild(document.createTextNode(', '));osl.appendChild(lnk(STATE_NAME[k]+' roster','https://github.com/openstates/people/tree/'+OSC+'/data/'+k.toLowerCase()+'/legislature'));osl.appendChild(document.createTextNode(' and '));osl.appendChild(lnk('committees','https://github.com/openstates/people/tree/'+OSC+'/data/'+k.toLowerCase()+'/committees'));});
   document.getElementById('foot').textContent='Sources. Open States roster (Nov 2 snapshot), Ballotpedia district pages and official results from the Minnesota, Oregon, Colorado, New Mexico and New York election offices, plus the Maine House Clerk and Senate winners lists. Data as of '+ASOF+'. Unofficial.';
 }
 
@@ -455,16 +498,17 @@ function buildWorkbook(opts){
     w.autoFilter={from:{row:2,column:1},to:{row:2,column:cols.length}};
     return w;
   }
-  var seatRowsAll=function(list){return list.map(function(s){return [STATE_NAME[s.st],s.ch,s.d,s.h26||'Not in roster',s.p26,s.h27||'Not known yet',s.p27,s.hands?'Yes':'No',whatHappened(s),partyMove(s.p26,s.p27),s.cm?'Yes':'No',s.cm?s.cm.replace(':',''):'',s.cm?roleNice(s.role):'',statusText(s)];});};
-  var seatCols=[{h:'State',w:14},{h:'Chamber',w:11},{h:'District',w:10},{h:'2026 holder',w:26},{h:'2026 party',w:9},{h:'2027 projected holder',w:26},{h:'2027 party',w:9},{h:'Seat changed hands?',w:12},{h:'What happened',w:34},{h:'Party change?',w:12},{h:'Held by a named committee member?',w:16},{h:'Committee',w:40},{h:'Committee role',w:14},{h:'Result status',w:26}];
+  function xl(u,t){return u?{text:t,hyperlink:u}:'';}
+  var seatRowsAll=function(list){return list.map(function(s){return [STATE_NAME[s.st],s.ch,s.d,s.h26||'Not in roster',s.p26,s.h27||'Not known yet',s.p27,s.hands?'Yes':'No',whatHappened(s),partyMove(s.p26,s.p27),s.cm?'Yes':'No',s.cm?s.cm.replace(':',''):'',s.cm?roleNice(s.role):'',statusText(s),xl(bpUrl(s),'Ballotpedia page'),xl(offUrl(s)&&offUrl(s)[1],'Official results'),xl(rosterUrl(s),'Open States roster')];});};
+  var seatCols=[{h:'State',w:14},{h:'Chamber',w:11},{h:'District',w:10},{h:'2026 holder',w:26},{h:'2026 party',w:9},{h:'2027 projected holder',w:26},{h:'2027 party',w:9},{h:'Seat changed hands?',w:12},{h:'What happened',w:34},{h:'Party change?',w:12},{h:'Held by a named committee member?',w:16},{h:'Committee',w:40},{h:'Committee role',w:14},{h:'Result status',w:26},{h:'Ballotpedia page',w:18},{h:'Official results',w:18},{h:'Open States roster',w:18}];
   if(opts&&opts.onlyList){
     sheet('Seats shown',seatCols,seatRowsAll(opts.onlyList),[4,6]);
     return wb;
   }
   var mrows=[]; st.forEach(function(c){c.members.forEach(function(m){var s=d.seatMap[c.st+'|'+m.ch+'|'+m.d]; var hands=!!(s&&s.hands);
-    mrows.push([c.name.replace(':',''),STATE_NAME[c.st],m.ch,m.d,m.name,m.p26,roleNice(m.role),hands?'Yes':'No',plainOutcome(m.oc),m.h27||'Not known yet',m.p27,partyMove(m.p26,m.p27),isUnc(m.oc)?'Too close to call (leader shown)':(/Holdover/.test(m.oc)?'Seat not up in 2026':'Called, unofficial')]);});});
+    mrows.push([c.name.replace(':',''),STATE_NAME[c.st],m.ch,m.d,m.name,m.p26,roleNice(m.role),hands?'Yes':'No',plainOutcome(m.oc),m.h27||'Not known yet',m.p27,partyMove(m.p26,m.p27),isUnc(m.oc)?'Too close to call (leader shown)':(/Holdover/.test(m.oc)?'Seat not up in 2026':'Called, unofficial'),xl(bpUrl({st:c.st,ch:m.ch,d:m.d}),'Ballotpedia page'),xl((offUrl({st:c.st,ch:m.ch,d:m.d,ou:s&&s.ou})||[0,''])[1],'Official results'),xl(rosterUrl({st:c.st}),'Open States roster')]);});});
   mrows.sort(function(a,b){return (a[7]==='Yes'?0:1)-(b[7]==='Yes'?0:1)||a[0].localeCompare(b[0]);});
-  sheet('Committee members',[{h:'Committee',w:42},{h:'State',w:14},{h:'Chamber',w:11},{h:'District',w:9},{h:'Member in 2026',w:26},{h:'2026 party',w:9},{h:'Role',w:14},{h:'Seat changed hands?',w:12},{h:'What happened',w:34},{h:'2027 projected holder',w:26},{h:'2027 party',w:9},{h:'Party change?',w:12},{h:'Result status',w:26}],mrows,[5,10]);
+  sheet('Committee members',[{h:'Committee',w:42},{h:'State',w:14},{h:'Chamber',w:11},{h:'District',w:9},{h:'Member in 2026',w:26},{h:'2026 party',w:9},{h:'Role',w:14},{h:'Seat changed hands?',w:12},{h:'What happened',w:34},{h:'2027 projected holder',w:26},{h:'2027 party',w:9},{h:'Party change?',w:12},{h:'Result status',w:26},{h:'Ballotpedia page',w:18},{h:'Official results',w:18},{h:'Open States roster',w:18}],mrows,[5,10]);
   sheet('Seats changed hands',seatCols,seatRowsAll(d.hands.slice().sort(function(a,b){return STATE_ORDER.indexOf(a.st)-STATE_ORDER.indexOf(b.st)||a.ch.localeCompare(b.ch)||a.d.localeCompare(b.d,undefined,{numeric:true});})),[4,6]);
   sheet('Committee summary',[{h:'Committee',w:46},{h:'State',w:14},{h:'Members',w:10},{h:'2026 D',w:8},{h:'2026 R',w:8},{h:'2026 other',w:10},{h:'Seats that changed hands',w:14},{h:'Seats that changed party',w:14},{h:'R to D',w:8},{h:'D to R',w:8},{h:'Too close to call',w:12}],
     st.map(function(c){return [c.name.replace(':',''),STATE_NAME[c.st],c.n,c.d26,c.r26,c.i26,c.hands,c.party,c.r2d,c.d2r,c.unc];}),[]);

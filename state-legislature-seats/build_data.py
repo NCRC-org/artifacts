@@ -1,9 +1,12 @@
-import openpyxl, json
+import openpyxl, json, csv
 SRC=r"C:/Code/Research/state-legislature-committees/output/State Legislature Seats and Named Committees, 2026 and Projected 2027, 7 States DRAFT.xlsx"
 wb=openpyxl.load_workbook(SRC,read_only=True,data_only=True)
 def rows(n):
     ws=wb[n]; it=ws.iter_rows(values_only=True); h=next(it)
     return [dict(zip(h,r)) for r in it if any(v is not None for v in r)]
+NMU={}
+for r in csv.DictReader(open(r"C:/Code/Research/state-legislature-committees/results_1118/nm_candidates.csv",encoding='utf-8-sig')):
+    NMU[(r['chamber'],str(r['district']))]=r['source_url']
 seats=rows('Seats'); cm=rows('Committee_Members'); comm=rows('Committees'); ch=rows('Chamber_Composition')
 CH={'House':'House'}
 def chamber(st,c): return 'Assembly' if (st in('NY','NJ') and c=='House') else c
@@ -31,7 +34,7 @@ for r in seats:
     out.append(dict(st=st,ch=chamber(st,c),d=d,h26=r['2026 holder'],p26=r['2026 party'],h27=r['Projected 2027 holder'],p27=r['Projected 2027 party'],
         up=(r['Seat up in 2026']=='Yes'),oc=outcome(r),hands=changed and not nonvoting,
         party=(r['Seat changes party?']=='Yes'),unc=(r['Status']=='Uncalled on Ballotpedia'),
-        conf=(r['Confirmation']=='Confirmed'),cm=cmte[0] if cmte else None,role=cmte[1] if cmte else None,gap=gap,nonvoting=nonvoting))
+        conf=(r['Confirmation']=='Confirmed'),ou=(NMU.get((c,d)) if st=='NM' else None),cm=cmte[0] if cmte else None,role=cmte[1] if cmte else None,gap=gap,nonvoting=nonvoting))
 def short(n): return n.replace('House:','House').replace('Senate:','Senate').replace('Joint:','Joint')
 committees=[]
 for r in comm:
